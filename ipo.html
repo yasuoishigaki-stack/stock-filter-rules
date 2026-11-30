@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPO申し込み済み | 高配当株ウォッチャー</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --ink: #1c1916;
+      --muted: #6b6258;
+      --card: #fffdf8;
+      --line: #e4d8c4;
+      --accent: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.35rem; margin: 0 0 .35rem; }
+    .lede, .meta { color: var(--muted); }
+    .meta { font-size: .85rem; margin: .25rem 0 1rem; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 1.4rem; }
+    a.btn, button.btn {
+      display: inline-block;
+      padding: .55rem .9rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 650;
+      background: var(--ink);
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      font-size: .95rem;
+    }
+    a.btn.sub, button.btn.sub {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    label { display: block; font-size: .85rem; margin: .6rem 0 .25rem; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      font: inherit;
+      background: #fff;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .55rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .item:last-child { border-bottom: 0; }
+    code { background: #efe7d8; padding: .05rem .35rem; border-radius: .3rem; }
+    .status { min-height: 1.3rem; font-size: .9rem; color: var(--muted); }
+    .status.ok { color: #1f7a4d; }
+    .status.err { color: var(--accent); }
+    footer { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>IPO申し込み済み</h1>
+      <p class="lede">申し込んだ銘柄コードを登録すると、上場日の前日にリマインド通知します。</p>
+      <p class="meta">管理者のみ。トークンはこのブラウザのタブを閉じるまでだけ覚えます。</p>
+      <div class="actions">
+        <a class="btn sub" href="./">条件ページへ戻る</a>
+        <a class="btn sub" href="watchlist.html">ウォッチリスト</a>
+      </div>
+    </header>
+
+    <section class="box">
+      <strong>GitHub トークン</strong>
+      <p class="meta">リポジトリ <code>jp-stock-watcher</code> の <strong>Contents: Read and write</strong> 付き fine-grained PAT が必要です。</p>
+      <label for="token">Personal access token</label>
+      <input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
+      <div class="actions">
+        <button class="btn" id="load" type="button">読み込む</button>
+        <button class="btn sub" id="forget" type="button">トークンを消す</button>
+      </div>
+    </section>
+
+    <section class="box" id="editor" hidden>
+      <strong>申し込み済みコード</strong>
+      <p class="meta">例: <code>679A</code> / <code>676A</code>（Yahooの銘柄コード）</p>
+      <div id="list"></div>
+      <div>
+        <label for="code">追加</label>
+        <input id="code" type="text" placeholder="679A" maxlength="8">
+      </div>
+      <div class="actions">
+        <button class="btn" id="add" type="button">追加</button>
+        <button class="btn" id="save" type="button">保存する</button>
+      </div>
+    </section>
+
+    <p class="status" id="status"></p>
+    <footer>高配当株ウォッチャー / IPO申し込み済み編集。</footer>
+  </main>
+  <script>
+    const REPO = "yasuoishigaki-stack/jp-stock-watcher";
+    const PATH = "config.yaml";
+    const TOKEN_KEY = "ipo_gh_token";
+    const state = { sha: "", yaml: "", codes: [] };
+    const $ = (id) => document.getElementById(id);
+    const status = (text, kind) => {
+      $("status").textContent = text;
+      $("status").className = "status" + (kind ? " " + kind : "");
+    };
+
+    function getToken() {
+      return $("token").value.trim() || sessionStorage.getItem(TOKEN_KEY) || "";
+    }
+    function rememberToken(token) {
+      $("token").value = token;
+      sessionStorage.setItem(TOKEN_KEY, token);
+    }
+    function normalizeCode(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/．/g, ".").replace(/\.T$/, "");
+    }
+    function validCode(code) {
+      return /^\d{3,4}A?$/.test(code);
+    }
+
+    function parseApplied(yaml) {
+      const ipoIdx = yaml.search(/^ipo:\s*$/m);
+      if (ipoIdx < 0) return [];
+      const after = yaml.slice(ipoIdx);
+      const appliedMatch = after.match(/^[ \t]+applied:[ \t]*\r?\n/m);
+      if (!appliedMatch) return [];
+      const start = ipoIdx + after.indexOf(appliedMatch[0]) + appliedMatch[0].length;
+      const codes = [];
+      let cursor = start;
+      while (cursor < yaml.length) {
+        const nextNl = yaml.indexOf("\n", cursor);
+        const line = nextNl < 0 ? yaml.slice(cursor) : yaml.slice(cursor, nextNl + 1);
+        const body = line.replace(/\r?\n$/, "");
+        if (/^[a-zA-Z_#]/.test(body)) break;
+        if (!/^[ \t]/.test(body) && body !== "") break;
+        const m = body.match(/^[ \t]+-[ \t]+["']?([0-9]{3,4}A?)["']?/);
+        if (m) codes.push(m[1].toUpperCase());
+        cursor += line.length;
+        if (nextNl < 0) break;
+      }
+      return [...new Set(codes)];
+    }
+
+    function replaceApplied(yaml, codes) {
+      const ipoIdx = yaml.search(/^ipo:\s*$/m);
+      if (ipoIdx < 0) throw new Error("ipo: が見つかりません");
+      const after = yaml.slice(ipoIdx);
+      const appliedMatch = after.match(/^[ \t]+applied:[ \t]*\r?\n/m);
+      if (!appliedMatch) throw new Error("ipo.applied が見つかりません");
+      const abs = ipoIdx + after.indexOf(appliedMatch[0]);
+      let cursor = abs + appliedMatch[0].length;
+      while (cursor < yaml.length) {
+        const nextNl = yaml.indexOf("\n", cursor);
+        const line = nextNl < 0 ? yaml.slice(cursor) : yaml.slice(cursor, nextNl + 1);
+        const body = line.replace(/\r?\n$/, "");
+        if (body === "") break;
+        if (/^[a-zA-Z_#]/.test(body)) break;
+        if (/^[ \t]/.test(body)) {
+          cursor += line.length;
+          continue;
+        }
+        break;
+      }
+      const block = codes.length
+        ? codes.map((code) => `  - "${code}"\n`).join("")
+        : "";
+      return yaml.slice(0, abs) + "  applied:\n" + block + yaml.slice(cursor);
+    }
+
+    function renderList() {
+      const root = $("list");
+      root.innerHTML = "";
+      if (!state.codes.length) {
+        root.innerHTML = "<p class='meta'>まだありません。</p>";
+        return;
+      }
+      state.codes.forEach((code, index) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = "<div><code></code></div>";
+        row.querySelector("code").textContent = code;
+        const del = document.createElement("button");
+        del.className = "btn sub";
+        del.type = "button";
+        del.textContent = "削除";
+        del.addEventListener("click", () => {
+          state.codes.splice(index, 1);
+          renderList();
+        });
+        row.appendChild(del);
+        root.appendChild(row);
+      });
+    }
+
+    async function github(path, options) {
+      const token = getToken();
+      if (!token) throw new Error("トークンを入力してください");
+      const response = await fetch("https://api.github.com" + path, {
+        ...options,
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(options && options.headers),
+        },
+      });
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error("GitHub API " + response.status + " " + text.slice(0, 180));
+      }
+      return response;
+    }
+
+    async function loadConfig() {
+      status("読み込み中…");
+      rememberToken(getToken());
+      const data = await (await github("/repos/" + REPO + "/contents/" + PATH)).json();
+      const yaml = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+      state.sha = data.sha;
+      state.yaml = yaml;
+      state.codes = parseApplied(yaml);
+      $("editor").hidden = false;
+      renderList();
+      status("読み込みました（" + state.codes.length + "件）", "ok");
+    }
+
+    async function saveConfig() {
+      status("保存中…");
+      const latest = await (await github("/repos/" + REPO + "/contents/" + PATH)).json();
+      const current = decodeURIComponent(escape(atob(latest.content.replace(/\n/g, ""))));
+      const next = replaceApplied(current, state.codes);
+      await github("/repos/" + REPO + "/contents/" + PATH, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "IPO申し込み済みリストを画面から更新",
+          content: btoa(unescape(encodeURIComponent(next))),
+          sha: latest.sha,
+          branch: "main",
+        }),
+      });
+      status("保存しました。翌営業日のIPO通知から使われます。", "ok");
+      await loadConfig();
+    }
+
+    $("load").addEventListener("click", () => loadConfig().catch((err) => status(err.message, "err")));
+    $("forget").addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_KEY);
+      $("token").value = "";
+      $("editor").hidden = true;
+      status("トークンを消しました");
+    });
+    $("add").addEventListener("click", () => {
+      const code = normalizeCode($("code").value);
+      if (!validCode(code)) {
+        status("コードは 679A のような形で入力してください", "err");
+        return;
+      }
+      if (state.codes.includes(code)) {
+        status(code + " はすでに入っています", "err");
+        return;
+      }
+      state.codes.push(code);
+      $("code").value = "";
+      renderList();
+      status(code + " を追加しました。保存するを押すと反映されます。", "ok");
+    });
+    $("save").addEventListener("click", () => saveConfig().catch((err) => status(err.message, "err")));
+    $("code").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        $("add").click();
+      }
+    });
+    const saved = sessionStorage.getItem(TOKEN_KEY);
+    if (saved) $("token").value = saved;
+  </script>
+</body>
+</html>
