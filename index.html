@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>スクリーニング条件 | 高配当株ウォッチャー</title>
   <style>
+
     :root {
       --bg: #f4efe6;
       --ink: #1c1916;
@@ -86,6 +87,7 @@
     ul { padding-left: 1.1rem; }
     code { background: #efe7d8; padding: .05rem .35rem; border-radius: .3rem; }
     footer { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
+
   </style>
 </head>
 <body>
@@ -93,12 +95,12 @@
     <header>
       <h1>翌週検討のスクリーニング条件</h1>
       <p class="lede">金曜引け後の J-Quants Refresh 後に使う判定です。欠測の指標はスキップ（通過）します。</p>
-      <p class="meta">更新 2026-11-21 19:12 JST</p>
+      <p class="meta">更新 2026-12-15 19:45 JST</p>
     </header>
 
     <section class="box" id="gate" >
       <strong>閲覧パスワード</strong>
-      <p class="meta">通知の「条件」から開く画面です。パスワードを知っている人だけが条件を見られます。</p>
+      <p class="meta">通知から開く画面です。パスワードを知っている人だけが条件を見られます。</p>
       <label for="page-password">パスワード</label>
       <input id="page-password" type="password" autocomplete="current-password" placeholder="パスワード">
       <div class="actions">
@@ -108,15 +110,18 @@
     </section>
 
     <div id="protected" hidden>
+      
       <div class="actions">
         <a class="btn" href="https://github.com/yasuoishigaki-stack/jp-stock-watcher/edit/main/config.yaml">条件を変更する</a>
+        <a class="btn sub" href="value_picks.html">割安おすすめ条件</a>
         <a class="btn sub" href="watchlist.html">ウォッチリストを編集</a>
       </div>
       <p class="meta">設定ファイルの参照・編集は管理者のみです。この画面の閲覧にはパスワードが必要です。</p>
 
+      
       <section class="box">
         <strong>使い方</strong>
-        <p>この画面は常時起動しません。通知の「条件」から開きます。変更は GitHub の編集画面で <code>config.yaml</code> を直し、コミットすれば翌金曜の判定に入ります。</p>
+        <p>この画面は常時起動しません。通知の「条件」から開きます。変更は GitHub の編集画面で <code>config.yaml</code> の <code>conditions</code> を直し、コミットすれば翌金曜の判定に入ります。</p>
       </section>
 
       <h2 class="sec">判定中の条件</h2>
@@ -244,14 +249,16 @@
       <h2 class="sec">運用メモ</h2>
       <div class="box">
         <ul>
-          <li>ユニバース: all_tse / 株価取得上限 400 銘柄</li>
+          <li>ユニバース: all_tse / 株価取得上限 500 銘柄</li>
           <li>翌週検討の掲載上限: 7 銘柄</li>
           <li>決算 7 日以内は警告のみ（除外しない）</li>
           <li>日次ウォッチ初回は午前中（12:00 未満）に1通。日中は 2発目は始値比 ±2% 以上、3発目以降は前回比 ±1% 以上。引け後は翌営業日 8:50 に繰り越し</li>
           <li>暴落: VIX ≧ 25 または 日経平均 前日比 ≦ -3%。1日の初回は通知し、以降は警戒レベルが上がったときだけ再通知</li>
-          <li>翌週検討は金曜 17:00 以降の Refresh 成功後（cron 遅延時は土曜午前に繰り越し）</li>
+          <li>大引け後の割安おすすめは Refresh 完了後（目安 17:30）に通知 → <a href="https://yasuoishigaki-stack.github.io/stock-filter-rules/value_picks.html">割安条件</a></li>
+          <li>翌週検討は土曜 08:30 に通知（金曜引け後の Refresh データを使用）</li>
         </ul>
       </div>
+
       <footer>高配当株ウォッチャー / 専用条件画面。サーバーは動かしていません。</footer>
     </div>
   </main>
