@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>割安おすすめ条件 | 高配当株ウォッチャー</title>
+  <style>
+
+    :root {
+      --bg: #f4efe6;
+      --ink: #1c1916;
+      --muted: #6b6258;
+      --card: #fffdf8;
+      --line: #e4d8c4;
+      --on: #1f7a4d;
+      --on-bg: #e5f5eb;
+      --off: #7a7268;
+      --off-bg: #efeae1;
+      --accent: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.35rem; margin: 0 0 .35rem; }
+    .lede, .meta, .rule { color: var(--muted); }
+    .meta { font-size: .85rem; margin: .25rem 0 1rem; }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0 1.4rem; }
+    a.btn, button.btn {
+      display: inline-block;
+      padding: .55rem .9rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 650;
+      background: var(--ink);
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    a.btn.sub { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    label { display: block; font-size: .85rem; margin: .6rem 0 .25rem; }
+    input[type="password"] {
+      width: 100%;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      font: inherit;
+      background: #fff;
+    }
+    .status { min-height: 1.2rem; font-size: .9rem; color: var(--muted); }
+    .status.err { color: var(--accent); }
+    .grid { display: grid; gap: .75rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: .9rem 1rem;
+    }
+    .card.off { opacity: .72; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .group { font-size: .75rem; letter-spacing: .04em; color: var(--muted); }
+    .pill {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+    }
+    .pill.on { background: var(--on-bg); color: var(--on); }
+    .pill.off { background: var(--off-bg); color: var(--off); }
+    .card h2 { margin: .35rem 0 .15rem; font-size: 1.05rem; }
+    .value { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .card.off .value { color: var(--off); }
+    .note, .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    h2.sec { font-size: 1.05rem; margin: 1.6rem 0 .6rem; }
+    ul { padding-left: 1.1rem; }
+    code { background: #efe7d8; padding: .05rem .35rem; border-radius: .3rem; }
+    footer { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>大引け後の割安おすすめ条件</h1>
+      <p class="lede">J-Quants Refresh 後に使う割安判定です。翌週検討の高配当スクリーニングとは別設定です。</p>
+      <p class="meta">更新 2026-12-15 19:45 JST</p>
+    </header>
+
+    <section class="box" id="gate" >
+      <strong>閲覧パスワード</strong>
+      <p class="meta">通知から開く画面です。パスワードを知っている人だけが条件を見られます。</p>
+      <label for="page-password">パスワード</label>
+      <input id="page-password" type="password" autocomplete="current-password" placeholder="パスワード">
+      <div class="actions">
+        <button class="btn" id="unlock" type="button">開く</button>
+      </div>
+      <p class="status" id="gate-status"></p>
+    </section>
+
+    <div id="protected" hidden>
+      
+      <div class="actions">
+        <a class="btn" href="https://github.com/yasuoishigaki-stack/jp-stock-watcher/edit/main/config.yaml">条件を変更する</a>
+        <a class="btn sub" href="conditions.html">翌週検討の条件</a>
+        <a class="btn sub" href="watchlist.html">ウォッチリストを編集</a>
+      </div>
+      <p class="meta">設定ファイルの参照・編集は管理者のみです。この画面の閲覧にはパスワードが必要です。</p>
+
+      
+      <section class="box">
+        <strong>使い方</strong>
+        <p>大引け後の割安おすすめ通知の「割安条件」から開きます。変更は GitHub で <code>config.yaml</code> の <code>value_picks.criteria</code> を直し、コミットすれば次回の判定に入ります。金曜の翌週検討条件（<code>conditions</code>）とは別です。</p>
+      </section>
+
+      <section class="box">
+        <strong>運用</strong>
+        <ul>
+          <li>機能: 有効</li>
+          <li>掲載上限: 5 銘柄</li>
+          <li>ユニバース: all_tse / 株価取得上限 500 銘柄</li>
+          <li>実行タイミング: J-Quants Refresh 完了後（目安 17:30）</li>
+        </ul>
+      </section>
+
+      <h2 class="sec">判定中の条件</h2>
+      <div class="grid">
+        
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>PER</h2>
+              <p class="value">≦15倍</p>
+              <p class="rule">予想PER</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>PBR</h2>
+              <p class="value">≦1倍</p>
+              <p class="rule">株価 ÷ BPS</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>ROE</h2>
+              <p class="value">≧8%</p>
+              <p class="rule">自己資本利益率</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>自己資本比率</h2>
+              <p class="value">≧40%</p>
+              <p class="rule">金融株は免除</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>営業利益の安定</h2>
+              <p class="value">減益 ≦ 35%</p>
+              <p class="rule">直近 3 年で大幅減益を避ける</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>営業CF</h2>
+              <p class="value">3年</p>
+              <p class="rule">おおむねプラス</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">必須</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>単元資金</h2>
+              <p class="value">≦200,000円</p>
+              <p class="rule">売買単位 100 株 × 株価</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">ソフト</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>妥当株価より割安</h2>
+              <p class="value">必須</p>
+              <p class="rule">フェアバリュー比のアップサイド</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">ソフト</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>妥当PERの範囲</h2>
+              <p class="value">8倍〜15倍</p>
+              <p class="rule">過去平均PERから妥当株価を推定</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">ソフト</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>平均PERの年数</h2>
+              <p class="value">3年</p>
+              <p class="rule">ヒストリカルPERの参照期間</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">ソフト</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>平均PERのばらつき</h2>
+              <p class="value">≦0.40</p>
+              <p class="rule">変動係数（CV）の上限</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">ソフト</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>予想EPS成長率</h2>
+              <p class="value">≧-20%</p>
+              <p class="rule">急激な減益予想を避ける</p>
+            </article>
+            <article class="card on">
+              <div class="card-top">
+                <span class="group">加点</span>
+                <span class="pill on">ON</span>
+              </div>
+              <h2>配当利回りボーナス</h2>
+              <p class="value">＞4%</p>
+              <p class="rule">必須ではない。超えたらプラス評価</p>
+            </article>
+      </div>
+
+      <h2 class="sec">メモ</h2>
+      <div class="box">
+        <ul>
+          <li>必須条件をすべて満たした銘柄だけが候補になります</li>
+          <li>ソフト条件で順位付けし、加点（配当利回りボーナスなど）で並べ替えます</li>
+          <li>単元資金は株価 × 売買単位（既定 100 株）で計算します</li>
+        </ul>
+      </div>
+
+      <footer>高配当株ウォッチャー / 割安おすすめ条件画面。サーバーは動かしていません。</footer>
+    </div>
+  </main>
+
+  <script>
+    const PASS_HASH = "c3b149e60f27df4f3829f7d049d32225a943cc1a885b3c199bd431768c4625a8";
+    const SALT = "jp-stock-watcher-conditions";
+    const KEY = "conditions_page_unlocked";
+    const $ = (id) => document.getElementById(id);
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function unlock() {
+      $("gate").hidden = true;
+      $("protected").hidden = false;
+      sessionStorage.setItem(KEY, PASS_HASH);
+    }
+
+    async function tryUnlock(password) {
+      const hash = await sha256(SALT + ":" + password);
+      if (hash !== PASS_HASH) {
+        $("gate-status").textContent = "パスワードが違います";
+        $("gate-status").className = "status err";
+        return;
+      }
+      unlock();
+    }
+
+    if (sessionStorage.getItem(KEY) === PASS_HASH) {
+      unlock();
+    }
+    $("unlock").addEventListener("click", () => tryUnlock($("page-password").value));
+    $("page-password").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") tryUnlock($("page-password").value);
+    });
+  </script>
+</body>
+</html>
