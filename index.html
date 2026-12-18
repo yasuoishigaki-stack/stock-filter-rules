@@ -95,7 +95,7 @@
     <header>
       <h1>翌週検討のスクリーニング条件</h1>
       <p class="lede">金曜引け後の J-Quants Refresh 後に使う判定です。欠測の指標はスキップ（通過）します。</p>
-      <p class="meta">更新 2026-12-15 19:52 JST</p>
+      <p class="meta">更新 2026-12-18 15:22 JST</p>
     </header>
 
     <section class="box" id="gate" >
@@ -250,11 +250,12 @@
       <div class="box">
         <ul>
           <li>ユニバース: all_tse / 株価取得上限 500 銘柄</li>
-          <li>翌週検討の掲載上限: 7 銘柄</li>
+          <li>翌週検討の掲載上限: 15 銘柄</li>
           <li>決算 7 日以内は警告のみ（除外しない）</li>
           <li>日次ウォッチ初回は午前中（12:00 未満）に1通。日中は 2発目は始値比 ±2% 以上、3発目以降は前回比 ±1% 以上。引け後は翌営業日 8:50 に繰り越し</li>
+          <li>通知の全文はWeb（当日限り）。ntfy はリンクのみ。静穏は 23:00-08:00（繰り越しは寄り付き前）</li>
           <li>暴落: VIX ≧ 25 または 日経平均 前日比 ≦ -3%。1日の初回は通知し、以降は警戒レベルが上がったときだけ再通知</li>
-          <li>大引け後の割安おすすめは Refresh 完了後（目安 17:30）に通知 → <a href="https://yasuoishigaki-stack.github.io/stock-filter-rules/value_picks.html">割安条件</a></li>
+          <li>大引け後の割安おすすめは Refresh 完了後（17:30〜22:30 に再試行）→ <a href="https://yasuoishigaki-stack.github.io/stock-filter-rules/value_picks.html">割安条件</a></li>
           <li>翌週検討は土曜 08:30 に通知（金曜引け後の Refresh データを使用）</li>
         </ul>
       </div>
