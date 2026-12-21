@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ウォッチリスト | 当日限り</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --ink: #1c1916;
+      --muted: #6b6258;
+      --card: #fffdf8;
+      --line: #e4d8c4;
+      --accent: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+    header h1 { font-size: 1.25rem; margin: 0 0 .35rem; }
+    .lede, .meta { color: var(--muted); font-size: .9rem; }
+    .banner {
+      background: #fff3e8;
+      border: 1px solid #efd2b8;
+      border-radius: .85rem;
+      padding: .8rem 1rem;
+      margin: 0 0 1rem;
+      color: var(--accent);
+      font-weight: 650;
+      font-size: .92rem;
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+    a.btn, button.btn {
+      display: inline-block;
+      padding: .55rem .9rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 650;
+      background: var(--ink);
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    label { display: block; font-size: .85rem; margin: .6rem 0 .25rem; }
+    input[type="password"] {
+      width: 100%;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      font: inherit;
+      background: #fff;
+    }
+    .status { min-height: 1.2rem; font-size: .9rem; color: var(--muted); }
+    .status.err { color: var(--accent); }
+    pre.message {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      font: inherit;
+      font-size: .98rem;
+    }
+    footer { margin-top: 2rem; font-size: .8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ウォッチリスト</h1>
+      <p class="meta">作成日 2026-12-21（日本時間）</p>
+    </header>
+    <p class="banner">このページは当日限りです。翌日には削除されます。</p>
+
+    <section class="box" id="gate" >
+      <strong>閲覧パスワード</strong>
+      <p class="meta">条件画面と同じパスワードです。</p>
+      <label for="page-password">パスワード</label>
+      <input id="page-password" type="password" autocomplete="current-password" placeholder="パスワード">
+      <div class="actions">
+        <button class="btn" id="unlock" type="button">開く</button>
+      </div>
+      <p class="status" id="gate-status"></p>
+    </section>
+
+    <div id="protected" hidden>
+      <section class="box">
+        <pre class="message">ウォッチリスト (2026-12-21 11:44 JST)
+
+▼ 市場センサー
+VIX 17.39 / 日経平均 前日比 +1.3%
+
+▼ ウォッチリスト現在値
+9005.T  TOKYU CORP  1,564.0円  始値比 +0.5%  利回り 2.05% / PER 9.89 / PBR N/A
+
+3557.T  UNITED &amp; COLLECTIVE CO LTD  403.0円  始値比 +0.0%  利回り N/A% / PER N/A / PBR N/A</pre>
+      </section>
+      <footer>高配当株ウォッチャー / 当日限りの全文ページ</footer>
+    </div>
+  </main>
+
+  <script>
+    const PASS_HASH = "c3b149e60f27df4f3829f7d049d32225a943cc1a885b3c199bd431768c4625a8";
+    const SALT = "jp-stock-watcher-conditions";
+    const KEY = "conditions_page_unlocked";
+    const $ = (id) => document.getElementById(id);
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function unlock() {
+      $("gate").hidden = true;
+      $("protected").hidden = false;
+      sessionStorage.setItem(KEY, PASS_HASH);
+    }
+
+    async function tryUnlock(password) {
+      const hash = await sha256(SALT + ":" + password);
+      if (hash !== PASS_HASH) {
+        $("gate-status").textContent = "パスワードが違います";
+        $("gate-status").className = "status err";
+        return;
+      }
+      unlock();
+    }
+
+    if (sessionStorage.getItem(KEY) === PASS_HASH) {
+      unlock();
+    }
+    $("unlock").addEventListener("click", () => tryUnlock($("page-password").value));
+    $("page-password").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") tryUnlock($("page-password").value);
+    });
+  </script>
+</body>
+</html>
