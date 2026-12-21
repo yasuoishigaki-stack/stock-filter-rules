@@ -55,6 +55,8 @@
       cursor: pointer;
       font: inherit;
     }
+    a.btn.sub { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    a.quote { color: #9a3412; font-weight: 700; }
     label { display: block; font-size: .85rem; margin: .6rem 0 .25rem; }
     input[type="password"] {
       width: 100%;
@@ -66,7 +68,7 @@
     }
     .status { min-height: 1.2rem; font-size: .9rem; color: var(--muted); }
     .status.err { color: var(--accent); }
-    pre.message {
+    .message {
       white-space: pre-wrap;
       word-break: break-word;
       margin: 0;
@@ -82,7 +84,7 @@
       <h1>ウォッチリスト</h1>
       <p class="meta">作成日 2026-12-21（日本時間）</p>
     </header>
-    <p class="banner">このページは当日限りです。翌日には削除されます。</p>
+    <p class="banner">このページは一時公開です。数日後に削除されます。</p>
 
     <section class="box" id="gate" >
       <strong>閲覧パスワード</strong>
@@ -96,16 +98,17 @@
     </section>
 
     <div id="protected" hidden>
+      <section class="box"><strong>銘柄の詳細</strong><p class="meta">Yahoo!ファイナンスで詳細を開けます。</p><div class="actions"><a class="btn sub" href="https://finance.yahoo.co.jp/quote/9005.T" target="_blank" rel="noopener">9005 Yahoo</a><a class="btn sub" href="https://finance.yahoo.co.jp/quote/3557.T" target="_blank" rel="noopener">3557 Yahoo</a></div></section>
       <section class="box">
-        <pre class="message">ウォッチリスト (2026-12-21 11:44 JST)
+        <div class="message">ウォッチリスト (2026-12-21 11:44 JST)
 
 ▼ 市場センサー
 VIX 17.39 / 日経平均 前日比 +1.3%
 
 ▼ ウォッチリスト現在値
-9005.T  TOKYU CORP  1,564.0円  始値比 +0.5%  利回り 2.05% / PER 9.89 / PBR N/A
+<a class="quote" href="https://finance.yahoo.co.jp/quote/9005.T" target="_blank" rel="noopener">9005.T</a>  TOKYU CORP  1,564.0円  始値比 +0.5%  利回り 2.05% / PER 9.89 / PBR N/A
 
-3557.T  UNITED &amp; COLLECTIVE CO LTD  403.0円  始値比 +0.0%  利回り N/A% / PER N/A / PBR N/A</pre>
+<a class="quote" href="https://finance.yahoo.co.jp/quote/3557.T" target="_blank" rel="noopener">3557.T</a>  UNITED &amp; COLLECTIVE CO LTD  403.0円  始値比 +0.0%  利回り N/A% / PER N/A / PBR N/A</div>
       </section>
       <footer>高配当株ウォッチャー / 当日限りの全文ページ</footer>
     </div>
