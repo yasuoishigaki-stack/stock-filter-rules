@@ -86,18 +86,8 @@
     </header>
     <p class="banner">このページは一時公開です。数日後に削除されます。</p>
 
-    <section class="box" id="gate" >
-      <strong>閲覧パスワード</strong>
-      <p class="meta">条件画面と同じパスワードです。</p>
-      <label for="page-password">パスワード</label>
-      <input id="page-password" type="password" autocomplete="current-password" placeholder="パスワード">
-      <div class="actions">
-        <button class="btn" id="unlock" type="button">開く</button>
-      </div>
-      <p class="status" id="gate-status"></p>
-    </section>
 
-    <div id="protected" hidden>
+    
       <section class="box"><strong>銘柄の詳細</strong><p class="meta">Yahoo!ファイナンスで詳細を開けます。</p><div class="actions"><a class="btn sub" href="https://finance.yahoo.co.jp/quote/9005.T" target="_blank" rel="noopener">9005 Yahoo</a><a class="btn sub" href="https://finance.yahoo.co.jp/quote/3557.T" target="_blank" rel="noopener">3557 Yahoo</a></div></section>
       <section class="box">
         <div class="message">ウォッチリスト (2026-12-22 09:40 JST)
@@ -111,43 +101,6 @@ VIX 17.00 / 日経平均 前日比 +1.2%
 <a class="quote" href="https://finance.yahoo.co.jp/quote/3557.T" target="_blank" rel="noopener">3557.T</a>  UNITED &amp; COLLECTIVE CO LTD  403.0円  始値比 +0.2%  利回り N/A% / PER N/A / PBR N/A</div>
       </section>
       <footer>高配当株ウォッチャー / 当日限りの全文ページ</footer>
-    </div>
   </main>
-
-  <script>
-    const PASS_HASH = "c3b149e60f27df4f3829f7d049d32225a943cc1a885b3c199bd431768c4625a8";
-    const SALT = "jp-stock-watcher-conditions";
-    const KEY = "conditions_page_unlocked";
-    const $ = (id) => document.getElementById(id);
-
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function unlock() {
-      $("gate").hidden = true;
-      $("protected").hidden = false;
-      sessionStorage.setItem(KEY, PASS_HASH);
-    }
-
-    async function tryUnlock(password) {
-      const hash = await sha256(SALT + ":" + password);
-      if (hash !== PASS_HASH) {
-        $("gate-status").textContent = "パスワードが違います";
-        $("gate-status").className = "status err";
-        return;
-      }
-      unlock();
-    }
-
-    if (sessionStorage.getItem(KEY) === PASS_HASH) {
-      unlock();
-    }
-    $("unlock").addEventListener("click", () => tryUnlock($("page-password").value));
-    $("page-password").addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") tryUnlock($("page-password").value);
-    });
-  </script>
 </body>
 </html>
